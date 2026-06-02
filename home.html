@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta
+  name="description"
+  content="TaskFlow is a modern task management application with priority tracking, smart search, progress tracking, and local storage support.">
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>TaskFlow — Welcome</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    /* ── DARK theme (default) ── */
+    :root, [data-theme="dark"] {
+      --bg: #0d0f14;
+      --surface: #15181f;
+      --surface2: #1c2028;
+      --border: rgba(255,255,255,0.07);
+      --border-hover: rgba(255,255,255,0.18);
+      --accent: #6ee7b7;
+      --accent2: #818cf8;
+      --accent3: #f472b6;
+      --text: #e8eaf0;
+     --bg: #0d0f14;
+      --nav-bg: rgba(13,15,20,0.7);
+      --blob-op: 0.13;
+      --grid-op: 0.025;
+      --shadow: 0 8px 32px rgba(0,0,0,0.4);
+    }
+
+    /* ── LIGHT theme ── */
+    [data-theme="light"] {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface2: #eef0f6;
+      --border: rgba(0,0,0,0.07);
+      --border-hover: rgba(0,0,0,0.18);
+      --accent: #059669;
+      --accent2: #4f46e5;
+      --accent3: #db2777;
+      --text: #111827;
+      --muted: #9ca3af;
+      --nav-bg: rgba(244,246,251,0.8);
+      --blob-op: 0.07;
+      --grid-op: 0.04;
+      --shadow: 0 8px 32px rgba(0,0,0,0.1);
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background 0.3s, color 0.3s;
+    }
+
+    /* ── Blobs ── */
+    .blobs { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+    .blob { position: absolute; border-radius: 50%; filter: blur(130px); opacity: var(--blob-op); animation: drift 18s ease-in-out infinite alternate; }
+    .b1 { width: 700px; height: 700px; background: var(--accent2); top: -250px; left: -200px; }
+    .b2 { width: 550px; height: 550px; background: var(--accent); bottom: -200px; right: -150px; animation-delay: -8s; }
+    .b3 { width: 400px; height: 400px; background: var(--accent3); top: 35%; left: 45%; animation-delay: -14s; }
+    @keyframes drift { from{transform:translate(0,0)scale(1)} to{transform:translate(50px,35px)scale(1.12)} }
+
+    /* ── Grid bg ── */
+    .grid-bg {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background-image:
+        linear-gradient(rgba(128,128,128,var(--grid-op)) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(128,128,128,var(--grid-op)) 1px, transparent 1px);
+      background-size: 60px 60px;
+      mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 30%, transparent 100%);
+    }
+
+    /* ── Nav ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 18px 40px;
+      background: var(--nav-bg);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+      transition: background 0.3s, border-color 0.3s;
+      animation: navDown 0.6s ease both;
+    }
+    @keyframes navDown { from{opacity:0;transform:translateY(-20px)} to{opacity:1;transform:translateY(0)} }
+
+    .nav-logo {
+      display: flex; align-items: center; gap: 10px;
+      font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.15rem;
+      letter-spacing: -0.02em; color: var(--text); text-decoration: none;
+    }
+    .logo-icon {
+      width: 34px; height: 34px;
+      background: linear-gradient(135deg, var(--accent2), var(--accent));
+      border-radius: 9px;
+      display: flex; align-items: center; justify-content: center; font-size: 16px;
+    }
+
+    .nav-right { display: flex; align-items: center; gap: 6px; }
+    .nav-link {
+      padding: 8px 14px; border-radius: 99px;
+      font-size: 0.85rem; color: var(--muted); text-decoration: none;
+      transition: color 0.2s;
+    }
+    .nav-link:hover { color: var(--text); }
+
+    /* Theme toggle */
+    .theme-toggle {
+      width: 38px; height: 38px; border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      color: var(--muted);
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      font-size: 16px; transition: all 0.2s; margin-right: 4px;
+    }
+    .theme-toggle:hover { border-color: var(--border-hover); color: var(--text); }
+
+    .nav-cta {
+      background: linear-gradient(135deg, var(--accent2), var(--accent));
+      color: #fff !important; font-weight: 700;
+      font-family: 'Syne', sans-serif; font-size: 0.82rem;
+      padding: 9px 20px; border-radius: 99px; text-decoration: none;
+      transition: transform 0.15s, box-shadow 0.15s; letter-spacing: 0.02em;
+    }
+    [data-theme="light"] .nav-cta { color: #fff !important; }
+    .nav-cta:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(79,70,229,0.3); }
+
+    /* Hamburger */
+    .hamburger {
+      display: none; flex-direction: column; gap: 5px;
+      background: none; border: none; cursor: pointer; padding: 4px;
+    }
+    .hamburger span { display: block; width: 22px; height: 2px; background: var(--text); border-radius: 2px; transition: all 0.3s; }
+    .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .hamburger.open span:nth-child(2) { opacity: 0; }
+    .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+    /* Mobile menu */
+    .mobile-menu {
+      display: none; position: fixed; top: 65px; left: 0; right: 0; z-index: 99;
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      padding: 20px 24px; flex-direction: column; gap: 4px;
+      animation: slideDown 0.2s ease;
+    }
+    .mobile-menu.open { display: flex; }
+    @keyframes slideDown { from{opacity:0;transform:translateY(-10px)} to{opacity:1;transform:translateY(0)} }
+    .mobile-menu a {
+      padding: 12px 16px; border-radius: 10px; color: var(--text);
+      text-decoration: none; font-size: 0.95rem; transition: background 0.2s;
+    }
+    .mobile-menu a:hover { background: var(--surface2); }
+    .mobile-menu .m-cta {
+      margin-top: 8px; text-align: center;
+      background: linear-gradient(135deg, var(--accent2), var(--accent));
+      color: #fff; font-weight: 700; font-family: 'Syne', sans-serif; border-radius: 12px;
+    }
+
+    /* ── Hero ── */
+    .hero {
+      position: relative; z-index: 1;
+      min-height: 100vh;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 120px 24px 80px;
+    }
+    .welcome-chip {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(110,231,183,0.1); border: 1px solid rgba(110,231,183,0.25);
+      border-radius: 99px; padding: 7px 18px;
+      font-size: 0.74rem; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--accent); margin-bottom: 28px;
+      animation: fadeUp 0.7s 0.2s ease both;
+    }
+    [data-theme="light"] .welcome-chip { background: rgba(5,150,105,0.08); border-color: rgba(5,150,105,0.25); }
+    .chip-dot { width: 7px; height: 7px; background: var(--accent); border-radius: 50%; animation: pulse 2s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.4;transform:scale(0.7)} }
+
+    .hero-title {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2.6rem, 8vw, 5.5rem);
+      font-weight: 800; letter-spacing: -0.04em; line-height: 1.0;
+      margin-bottom: 24px; animation: fadeUp 0.7s 0.3s ease both;
+    }
+    .hero-title .line1 { display: block; color: var(--text); }
+    .hero-title .line2 {
+      display: block;
+      background: linear-gradient(135deg, var(--accent2) 0%, var(--accent3) 50%, var(--accent) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+      background-size: 200%; animation: gradShift 4s ease infinite, fadeUp 0.7s 0.3s ease both;
+    }
+    @keyframes gradShift { 0%,100%{background-position:0%} 50%{background-position:100%} }
+
+    .hero-sub {
+      max-width: 520px; color: var(--muted); font-size: 1.02rem; line-height: 1.75;
+      font-weight: 300; margin-bottom: 40px; animation: fadeUp 0.7s 0.4s ease both;
+    }
+    .hero-sub strong { color: var(--text); font-weight: 500; }
+
+    .hero-btns {
+      display: flex; gap: 12px; flex-wrap: wrap; justify-content: center;
+      animation: fadeUp 0.7s 0.5s ease both; margin-bottom: 64px;
+    }
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: linear-gradient(135deg, var(--accent2), var(--accent));
+      color: #fff; font-family: 'Syne', sans-serif; font-weight: 700;
+      font-size: 0.95rem; padding: 14px 30px; border-radius: 14px;
+      text-decoration: none; transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(79,70,229,0.3); }
+    .btn-ghost {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: transparent; color: var(--muted); font-size: 0.92rem;
+      padding: 14px 26px; border-radius: 14px; border: 1px solid var(--border);
+      text-decoration: none; transition: color 0.2s, border-color 0.2s;
+    }
+    .btn-ghost:hover { color: var(--text); border-color: var(--border-hover); }
+
+    /* Preview card */
+    .preview-wrap {
+      width: 100%; max-width: 520px; animation: fadeUp 0.9s 0.6s ease both; position: relative;
+    }
+    .preview-glow {
+      position: absolute; inset: -2px;
+      background: linear-gradient(135deg, var(--accent2), var(--accent3), var(--accent));
+      border-radius: 22px; opacity: 0.3; filter: blur(20px); z-index: -1;
+    }
+    .preview-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 20px; padding: 22px; text-align: left; overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    .preview-bar {
+      display: flex; align-items: center; gap: 7px; margin-bottom: 18px;
+      padding-bottom: 14px; border-bottom: 1px solid var(--border);
+    }
+    .dot { width: 10px; height: 10px; border-radius: 50%; }
+    .dot.r{background:#f87171} .dot.y{background:#fbbf24} .dot.g{background:#6ee7b7}
+    .preview-title { font-size: 0.8rem; color: var(--muted); margin-left: 6px; }
+
+    .mock-task {
+      display: flex; align-items: center; gap: 11px; padding: 11px 13px;
+      border-radius: 11px; background: var(--surface2); border: 1px solid var(--border);
+      margin-bottom: 9px;
+    }
+    .mock-check { width: 17px; height: 17px; border-radius: 5px; border: 2px solid var(--border); flex-shrink: 0; }
+    .mock-check.done { background: var(--accent); border-color: var(--accent); display:flex;align-items:center;justify-content:center; }
+    .mock-text { font-size: 0.84rem; flex: 1; color: var(--text); }
+    .mock-text.done { text-decoration: line-through; color: var(--muted); }
+    .mock-badge { font-size: 0.63rem; padding: 2px 8px; border-radius: 99px; font-weight: 600; }
+    .mock-badge.low  { background: rgba(110,231,183,0.15); color: var(--accent); }
+    .mock-badge.high { background: rgba(248,113,113,0.15); color: #f87171; }
+    .mock-badge.med  { background: rgba(251,191,36,0.15);  color: #d97706; }
+
+    /* ── Features ── */
+    .features { position: relative; z-index: 1; padding: 80px 24px; }
+    .section-tag { text-align:center; font-size:0.72rem; letter-spacing:0.14em; text-transform:uppercase; color:var(--accent2); font-weight:600; margin-bottom:12px; }
+    .section-title { font-family:'Syne',sans-serif; font-size:clamp(1.8rem,4vw,2.5rem); font-weight:800; text-align:center; letter-spacing:-0.03em; margin-bottom:52px; color:var(--text); }
+
+    .features-grid { max-width: 860px; margin: 0 auto; display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; }
+    .feat-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 18px; padding: 26px;
+      transition: border-color 0.25s, transform 0.25s, box-shadow 0.25s;
+      box-shadow: var(--shadow);
+    }
+    .feat-card:hover { border-color: var(--border-hover); transform: translateY(-3px); }
+    .feat-icon { width: 42px; height: 42px; border-radius: 11px; display:flex; align-items:center; justify-content:center; font-size:19px; margin-bottom:16px; }
+    .feat-icon.purple{background:rgba(129,140,248,0.12)} .feat-icon.green{background:rgba(110,231,183,0.12)}
+    .feat-icon.pink{background:rgba(244,114,182,0.12)}   .feat-icon.yellow{background:rgba(251,191,36,0.12)}
+    .feat-icon.blue{background:rgba(96,165,250,0.12)}    .feat-icon.red{background:rgba(248,113,113,0.12)}
+    .feat-title { font-family:'Syne',sans-serif; font-size:0.97rem; font-weight:700; margin-bottom:7px; color:var(--text); }
+    .feat-desc  { font-size:0.84rem; color:var(--muted); line-height:1.65; font-weight:300; }
+    code.inline { font-size:0.76rem; color:var(--accent); background:rgba(110,231,183,0.1); padding:1px 6px; border-radius:4px; }
+
+    /* ── Welcome Note ── */
+    .welcome-section { position:relative; z-index:1; padding:60px 24px; }
+    .welcome-card {
+      max-width: 700px; margin: 0 auto;
+      background: var(--surface); border: 1px solid rgba(110,231,183,0.2);
+      border-radius: 24px; padding: 48px 52px; position: relative; overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    .welcome-card::before {
+      content:''; position:absolute; top:-80px; right:-80px;
+      width:280px; height:280px;
+      background:radial-gradient(circle, rgba(110,231,183,0.08), transparent 70%);
+      pointer-events:none;
+    }
+    .welcome-card::after {
+      content:'"'; position:absolute; top:16px; right:32px;
+      font-family:'Syne',sans-serif; font-size:9rem; color:rgba(110,231,183,0.06);
+      line-height:1; pointer-events:none;
+    }
+    .welcome-eyebrow { display:flex; align-items:center; gap:10px; margin-bottom:22px; }
+    .welcome-line { height:2px; width:30px; background:var(--accent); border-radius:2px; }
+    .welcome-eyebrow-text { font-size:0.73rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--accent); font-weight:600; }
+    .welcome-msg { font-family:'Syne',sans-serif; font-size:clamp(1.45rem,3vw,2rem); font-weight:700; line-height:1.35; margin-bottom:18px; letter-spacing:-0.02em; color:var(--text); }
+    .welcome-body { font-size:0.94rem; color:var(--muted); line-height:1.8; font-weight:300; margin-bottom:30px; }
+    .welcome-body strong { color:var(--text); font-weight:500; }
+    .welcome-sig { display:flex; align-items:center; gap:14px; padding-top:22px; border-top:1px solid var(--border); }
+    .sig-avatar { width:42px; height:42px; border-radius:50%; background:linear-gradient(135deg,var(--accent2),var(--accent)); display:flex; align-items:center; justify-content:center; font-family:'Syne',sans-serif; font-weight:800; font-size:1rem; color:#fff; flex-shrink:0; }
+    .sig-name { font-family:'Syne',sans-serif; font-weight:700; font-size:0.88rem; color:var(--text); }
+    .sig-role { font-size:0.75rem; color:var(--muted); margin-top:2px; }
+
+    /* ── CTA ── */
+    .cta-section { position:relative; z-index:1; padding:70px 24px 110px; text-align:center; }
+    .cta-card {
+      max-width:580px; margin:0 auto;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius:28px; padding:56px 40px; position:relative; overflow:hidden;
+      box-shadow: var(--shadow);
+    }
+    .cta-card::before {
+      content:''; position:absolute; inset:-60px;
+      background:radial-gradient(ellipse, rgba(79,70,229,0.06), transparent 65%);
+      pointer-events:none;
+    }
+    .cta-title { font-family:'Syne',sans-serif; font-size:clamp(1.8rem,4vw,2.4rem); font-weight:800; letter-spacing:-0.03em; margin-bottom:14px; color:var(--text); }
+    .cta-sub { color:var(--muted); font-size:0.93rem; margin-bottom:34px; line-height:1.7; font-weight:300; }
+
+    /* ── Footer ── */
+    footer { position:relative; z-index:1; text-align:center; padding:22px; border-top:1px solid var(--border); font-size:0.77rem; color:var(--muted); opacity:0.55; }
+
+    @keyframes fadeUp { from{opacity:0;transform:translateY(22px)} to{opacity:1;transform:translateY(0)} }
+    .reveal { opacity:0; transform:translateY(26px); transition:opacity 0.65s ease,transform 0.65s ease; }
+    .reveal.visible { opacity:1; transform:translateY(0); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      nav { padding: 14px 20px; }
+      .nav-links { display: none; }
+      .hamburger { display: flex; }
+      .features-grid { grid-template-columns: repeat(2,1fr); }
+      .welcome-card { padding: 32px 28px; }
+      .cta-card { padding: 40px 24px; }
+      .hero { padding: 100px 20px 60px; }
+    }
+    @media (max-width: 480px) {
+      .features-grid { grid-template-columns: 1fr; }
+      .hero-btns { flex-direction: column; align-items: stretch; }
+      .btn-primary, .btn-ghost { justify-content: center; }
+      .welcome-card { padding: 28px 20px; }
+      .welcome-card::after { display: none; }
+    }
+
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--surface2); border-radius: 99px; }
+  
+    a:focus-visible,
+button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+  </style>
+</head>
+<body>
+
+<div class="blobs" aria-hidden="true"></div><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+<div class="grid-bg" aria-hidden="true"></div>
+
+<!-- Nav -->
+<nav aria-label="Main Navigation"></nav>
+  <a href="home.html" class="nav-logo">
+   <div class="logo-icon" aria-hidden="true">✦</div> 
+    TaskFlow
+  </a>
+  <div class="nav-right">
+    <a href="#features" class="nav-link">Features</a>
+    <a href="#welcome" class="nav-link">About</a>
+    <button
+  class="theme-toggle"
+  id="theme-toggle"
+  title="Toggle light/dark mode"
+  aria-label="Toggle dark mode">
+  🌙
+</button>
+    <a href="index.html" class="nav-cta">Open App →</a>
+     <button
+  class="hamburger"
+  id="hamburger"
+  aria-label="Open navigation menu"
+  aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- Mobile menu -->
+<div class="mobile-menu" id="mobile-menu">
+  <a href="#features" onclick="closeMobile()">Features</a>
+  <a href="#welcome" onclick="closeMobile()">About</a>
+  <a href="index.html" class="m-cta">Open App →</a>
+</div>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="welcome-chip"><span class="chip-dot"></span> Now with priority tracking &amp; smart search</div>
+  <h1 class="hero-title">
+    <span class="line1">Your tasks,</span>
+    <span class="line2">beautifully managed.</span>
+  </h1>
+  <p class="hero-sub">
+    <strong>TaskFlow</strong> is a clean, fast, and fully local to-do manager.<br/>
+    No sign-up. No cloud. Just you and your tasks — always in sync, always safe.
+  </p>
+  <div class="hero-btns">
+    <a href="index.html" class="btn-primary">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+      Get Started Free
+    </a>
+    <a href="#features" class="btn-ghost">See Features ↓</a>
+  </div>
+  <div class="preview-wrap">
+    <div class="preview-glow"></div>
+    <div class="preview-card">
+      <div class="preview-bar">
+        <div class="dot r"></div><div class="dot y"></div><div class="dot g"></div>
+        <span class="preview-title">TaskFlow — Smart To-Do Manager</span>
+      </div>
+      <div class="mock-task">
+        <div class="mock-check done"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+        <span class="mock-text done">Research project outline</span>
+        <span class="mock-badge low">Low</span>
+      </div>
+      <div class="mock-task">
+        <div class="mock-check"></div>
+        <span class="mock-text">Complete internship submission</span>
+        <span class="mock-badge high">High</span>
+      </div>
+      <div class="mock-task">
+        <div class="mock-check"></div>
+        <span class="mock-text">Review UI components &amp; polish</span>
+        <span class="mock-badge med">Med</span>
+      </div>
+      <div class="mock-task">
+        <div class="mock-check done"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+        <span class="mock-text done">Setup localStorage persistence</span>
+        <span class="mock-badge low">Low</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Features -->
+<section class="features" id="features">
+  <p class="section-tag reveal">Everything you need</p>
+  <h2 class="section-title reveal">Built for focus. Designed to delight.</h2>
+  <div class="features-grid">
+    <div class="feat-card reveal"><div class="feat-icon purple">⚡</div><div class="feat-title">Full CRUD Operations</div><div class="feat-desc">Create, view, update, and delete tasks instantly. Inline editing lets you fix tasks without interrupting your flow.</div></div>
+    <div class="feat-card reveal"><div class="feat-icon green">💾</div><div class="feat-title">Auto Local Storage</div><div class="feat-desc">Tasks persist automatically via <code class="inline">localStorage</code>. Close the tab, come back later — your data is always there.</div></div>
+    <div class="feat-card reveal"><div class="feat-icon pink">🎯</div><div class="feat-title">Priority Levels</div><div class="feat-desc">Tag tasks as Low, Medium, or High priority. Color-coded labels and borders help you focus on what matters most.</div></div>
+    <div class="feat-card reveal"><div class="feat-icon yellow">🔍</div><div class="feat-title">Smart Search &amp; Filter</div><div class="feat-desc">Instantly search tasks by keyword. Filter between All, Active, and Completed views with a single click.</div></div>
+    <div class="feat-card reveal"><div class="feat-icon blue">📊</div><div class="feat-title">Progress Tracking</div><div class="feat-desc">Live stats bar and animated progress bar show you exactly how much you've accomplished at a glance.</div></div>
+    <div class="feat-card reveal"><div class="feat-icon red">🧹</div><div class="feat-title">Bulk Actions</div><div class="feat-desc">Mark all tasks done in one click, or sweep away completed tasks to keep your list clean and focused.</div></div>
+  </div>
+</section>
+
+<!-- Welcome Note -->
+<section class="welcome-section" id="welcome">
+  <div class="welcome-card reveal">
+    <div class="welcome-eyebrow"><div class="welcome-line"></div><span class="welcome-eyebrow-text">A note from the creator</span></div>
+    <h2 class="welcome-msg">Hey there — welcome to TaskFlow! 👋</h2>
+    <p class="welcome-body">
+      This project started as an internship assignment about <strong>JavaScript logic and state management</strong> — but it turned into something I'm genuinely proud of. I wanted to build something that didn't just <em>work</em>, but actually felt good to use every single day.
+      <br/><br/>
+      TaskFlow is built entirely with <strong>vanilla HTML, CSS, and JavaScript</strong> — no frameworks, no backend, no fuss. Everything you add stays <strong>right in your browser</strong>, automatically saved and ready when you return. It's fast, private, and yours.
+      <br/><br/>
+      Whether you're managing a busy workday, tracking study goals, or just trying to remember what to get at the store — I hope this little app makes your day a tiny bit easier. <strong>You've got this. ✦</strong>
+    </p>
+    <div class="welcome-sig">
+      <div class="sig-avatar">T</div>
+      <div><div class="sig-name">TaskFlow Dev</div><div class="sig-role">JavaScript Internship Project · 2025</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="cta-card reveal">
+    <h2 class="cta-title">Ready to get things done?</h2>
+    <p class="cta-sub">Jump straight into the app. No account, no setup —<br/>just open and start adding tasks.</p>
+    <a href="index.html" class="btn-primary" style="font-size:1rem;padding:16px 36px;">Launch TaskFlow →</a>
+  </div>
+</section>
+
+<footer>© 2026 TaskFlow — JavaScript Logic &amp; State Management Project</footer>
+
+</body>
+</html>
